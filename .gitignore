@@ -1,0 +1,34 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Virtual environments
+.venv/
+venv/
+
+# Private storage
+data/
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+*.key
+
+# Private configuration
+apply_routes.json
+
+# Python cache
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Generated and personal files
+eval_results.csv
+test_image.*
+my_posts.txt
+voice_profile.txt
+
+# IDE settings
+.vscode/

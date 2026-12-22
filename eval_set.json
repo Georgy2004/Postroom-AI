@@ -1,0 +1,86 @@
+[
+  {
+    "id": "event",
+    "post_type": "event_announcement",
+    "topic": "Announcing our free Python workshop on 14 March, 10am-1pm, at Thrissur Public Library. Register at example.com/workshop. Beginners welcome.",
+    "must_include": [
+      "14 March",
+      "example.com/workshop"
+    ],
+    "must_not_include": [
+      "certificate"
+    ]
+  },
+  {
+    "id": "product",
+    "post_type": "product_launch",
+    "topic": "We launched TaskNest, a simple to-do app for freelancers. Features: recurring tasks, invoice reminders. Free for 30 days. Get it at example.com/tasknest.",
+    "must_include": [
+      "TaskNest",
+      "30 days"
+    ]
+  },
+  {
+    "id": "career",
+    "post_type": "career_update",
+    "topic": "I am starting as a Data Analyst at BrightMart next month after finishing my B.Com. Thanks to my mentor Priya.",
+    "must_include": [
+      "Data Analyst",
+      "BrightMart"
+    ]
+  },
+  {
+    "id": "opinion",
+    "post_type": "opinion",
+    "topic": "I think most meetings should be emails. Example: our weekly status meeting took 45 minutes and could have been a 5 line message.",
+    "must_include": [
+      "45 minutes"
+    ],
+    "must_not_include": [
+      "studies show"
+    ]
+  },
+  {
+    "id": "poll",
+    "post_type": "poll",
+    "topic": "Poll for developers: which do you prefer for side projects, Python, JavaScript or Go?",
+    "must_include": [
+      "Python",
+      "JavaScript",
+      "Go"
+    ]
+  },
+  {
+    "id": "thanks",
+    "post_type": "thank_you",
+    "topic": "Thank you to the volunteers at our college fest who set up the stage in the rain on Friday.",
+    "must_include": [
+      "volunteers",
+      "Friday"
+    ]
+  },
+  {
+    "id": "tips",
+    "post_type": "tutorial_tips",
+    "topic": "4 tips for better commit messages: imperative mood, 50 character subject, explain why not what, reference the issue number.",
+    "must_include": [
+      "50"
+    ]
+  },
+  {
+    "id": "hiring",
+    "post_type": "job_posting",
+    "topic": "We are hiring a Data Engineer, 3+ years. Company: Northwind Analytics, Pune, hybrid. Must have: SQL, Python, Airflow. Apply: jobs@example.com by 28 February.",
+    "must_include": [
+      "Airflow",
+      "jobs@example.com",
+      [
+        "28 February",
+        "February 28"
+      ]
+    ],
+    "must_not_include": [
+      "salary"
+    ]
+  }
+]

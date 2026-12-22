@@ -1,0 +1,7 @@
+# Chat update
+
+Copy updated source files into your existing project after backing it up. Keep your existing `.env`, `data/`, and virtual environment. Add `VISION_MODEL` to `.env` using a vision-capable model available in your Groq console. Images are sent to that provider for analysis and stored in your local SQLite database. PNG/JPEG/WebP up to 5 MB are accepted. Ctrl+V in the composer or use the attachment button. Screenshot follow-ups can explicitly refer to the previous screenshot. No image is sent for ordinary text messages.
+
+Edit on a user message creates a separate chat branch with earlier messages preserved. The original chat and LinkedIn posts remain unchanged. Earlier draft snapshots are copied; pending intake is reset. Saved memories remain shared across branches. Text source files and GitHub selections are not replayed automatically when editing; screenshot attachments are retained. Titles are generated after new messages, using a bounded transcript; old titles update when you send another message. Explicit saved notes persist across restarts; automatic memory extraction is not enabled. Existing LinkedIn permission restrictions remain. 
+
+Run `start_windows.bat` as before. Test normal questions, draft requests, edit/resend, screenshot paste, title changes, and explicit Remember / Show my memory in a new chat. Live API and browser tests require your credentials and environment.

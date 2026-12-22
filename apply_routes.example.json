@@ -1,0 +1,8 @@
+{
+  "12345678": {
+    "secret_env": "APPLY_CHILD_SECRET",
+    "jobs": {
+      "ATS-42": {"user_id": "REPLACE_WITH_LOCAL_ACCOUNT_ID", "title": "Data engineer, Pune"}
+    }
+  }
+}
