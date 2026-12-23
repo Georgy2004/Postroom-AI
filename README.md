@@ -1,6 +1,80 @@
-# Postroom
+# PostRoom — Agentic AI LinkedIn Post Generator
 
-A local LinkedIn writing chatbot that can study selected GitHub files to draft a project post. The LangGraph post generator still proposes three versions, checks claims and scores the drafts. You review and edit the result in a chat. Publishing always needs a separate confirmation.
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi&logoColor=white)
+![LangGraph](https://img.shields.io/badge/LangGraph-Agentic_AI-1C3C3C)
+![MCP](https://img.shields.io/badge/MCP-Tool_Integration-555555)
+![SQLite](https://img.shields.io/badge/SQLite-Persistence-003B57?logo=sqlite&logoColor=white)
+
+**Research, write, review, publish and track LinkedIn posts from a single conversational workspace.**
+
+PostRoom is a locally hosted AI writing assistant that combines LangGraph-based multi-agent content generation, Model Context Protocol (MCP) integrations, persistent conversation storage and human-in-the-loop publishing. It can turn a topic or selected GitHub source files into a LinkedIn post, generate alternative drafts, evaluate them and support conversational revisions before publication.
+
+## Key features
+
+| Feature | Description |
+| --- | --- |
+| Agentic content generation | Planning, three parallel writers, draft scoring, criticism and claim checking in full-review mode. |
+| Conversational editing | Refine an active draft through chat or edit its text directly. |
+| GitHub project analysis | Read selected public or authorized private repository files and extract source-backed project findings. |
+| LinkedIn integration | Connect a member profile through OAuth, review and publish approved posts, and track engagement with appropriate permissions. |
+| Persistent memory | Reopen conversations and retrieve explicitly saved writing preferences across chats. |
+| Research and visuals | Optional Tavily web research, file attachments and Cloudflare-generated illustrations. |
+| Human approval | Publishing requires separate confirmation of the exact reviewed post. |
+| Practice mode | Use templates and manual drafts without an AI writing API key. |
+| Evaluation | Offline tests and a separate eight-case writing evaluation. |
+
+## Architecture
+
+The following is a conceptual overview of the full-review workflow, rather than an exact representation of every LangGraph node.
+
+```mermaid
+flowchart TD
+    U[User / Chat UI] --> R[Conversation routing]
+    R <--> S[(SQLite storage)]
+    R --> I[Intake and context]
+    G[GitHub MCP / public reader] --> I
+    W[Optional web research and attachments] --> I
+    I --> P[Planner]
+    P --> A[Writer 1]
+    P --> B[Writer 2]
+    P --> C[Writer 3]
+    A --> D[Critic and draft scoring]
+    B --> D
+    C --> D
+    D --> F[Selected draft claim check]
+    F --> H[Human review and editing]
+    H -->|Revise| R
+    H -->|Copy or download| O[Draft output]
+    H -->|Explicit publish confirmation| L[LinkedIn MCP / API]
+    L --> T[Activity and engagement tracking]
+    T --> S
+```
+
+## Technology stack
+
+| Layer | Technology |
+| --- | --- |
+| Language | Python |
+| AI orchestration | LangGraph |
+| AI writing | Groq API |
+| Backend | FastAPI |
+| Tool integration | MCP Python SDK, FastMCP, GitHub REST and LinkedIn APIs |
+| Persistence | SQLite |
+| Authentication and token protection | Local accounts, Argon2id, OAuth 2.0, Fernet |
+| Optional services | Tavily, Cloudflare |
+| Testing | pytest |
+
+## Getting started
+
+- [Installation and local setup](#start-on-windows)
+- [Example conversations](#try-a-conversation)
+- [GitHub project integration](#turn-a-github-project-into-a-post)
+- [LinkedIn connection and publishing](#connect-a-linkedin-profile)
+- [Optional recruiter integration](#recruiter-setup-for-approved-partners)
+- [Memory and privacy](#memory-privacy-and-operations)
+- [Project structure](#project-files)
+- [Testing and evaluation](#verification)
 
 ## Start on Windows
 
@@ -35,6 +109,24 @@ test -f .env || cp .env.example .env
 
 Use the exact origin in `PUBLIC_URL`. The default is `http://localhost:8000`. The FastAPI app serves the chat, OAuth callback and background checks in one process. You don't need a separate MCP process, a database installation or a JavaScript build.
 
+## Environment configuration
+
+Copy `.env.example` to `.env` if the launcher has not already created it. Configure only the services you intend to use.
+
+| Variable | Purpose |
+| --- | --- |
+| `GROQ_API_KEY` | AI chat and draft generation; optional in practice mode |
+| `PUBLIC_URL` | Application origin; defaults to `http://localhost:8000` |
+| `TAVILY_API_KEY` | Optional web research |
+| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` | Optional illustrations |
+| `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` | LinkedIn OAuth integration |
+| `LINKEDIN_SCOPES`, `LINKEDIN_VERSION` | Approved permissions and active API version |
+| `CHAT_DATA_DIR`, `TOKEN_KEY` | Optional custom storage location and stable encryption key |
+| `POLL_MINUTES` | Optional engagement polling interval |
+| `APPLY_CHILD_SECRET` | Optional approved recruiter integration |
+
+Never commit `.env`, local databases, token keys or private routing files to GitHub. GitHub personal access tokens are entered through the application rather than chat.
+
 ## Try a conversation
 
 | Message or action | Expected result |
@@ -56,7 +148,7 @@ Use the exact origin in `PUBLIC_URL`. The default is `http://localhost:8000`. Th
 | /stats urn:li:share:123456789 | Checks a tracked post by its URN |
 | How many people applied? | Shows authorized per-job counts or explains missing recruiter setup |
 
-**Draft options** include your original 18 post types. Full review runs the multi-writer graph. Quick draft uses a shorter writing path without the fact checker. If asked for missing information, answer in the same chat or type `skip`. Use `/draft` followed by your topic to start a fresh draft.
+**Draft options** include 18 supported post types. Full review runs the multi-writer graph. Quick draft uses a shorter writing path without the fact checker. If asked for missing information, answer in the same chat or type `skip`. Use `/draft` followed by your topic to start a fresh draft.
 
 Attach a UTF-8 TXT, Markdown or notebook file of up to 600 KB. The app reads the first 30,000 characters of text or notebook cell sources, without executing cells or reading outputs. Check files for secrets before uploading. Web research and attachments are separate options. Web search needs `TAVILY_API_KEY`. Optional illustrations need `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. The generator can choose to leave a post text-only. Check all claims, names and numbers before publishing.
 
@@ -94,7 +186,7 @@ The last example opens the project chooser. Use a repository root. File, branch,
 - With an account connected, the Python MCP client uses GitHub's [hosted MCP server](https://github.com/github/github-mcp-server#remote-github-mcp-server) at `https://api.githubcopilot.com/mcp/`. It requests read-only mode and calls only `get_repository_tree` and `get_file_contents`. GitHub REST supplies account information, recent repositories, visibility and the current commit. When disconnected, an in-process FastMCP server uses anonymous GitHub REST reads for public repositories. No Docker, extra MCP process or shared GitHub token is required.
 - The server checks the account, repository visibility, commit and selected paths again before reading. If the latest commit or connection changed, preview the repository again. Postroom reads text without cloning the project, executing code, running tests, following links or modifying GitHub.
 - This is a sample of the default branch. The panel lists up to 100 eligible files. GitHub may truncate a large tree. Files over 180,000 bytes, hidden paths, symlinks, common secrets, binary content and many generated files are filtered out. The reader keeps up to 3,200 characters per file. Notebook input uses Markdown and code cell sources only. Filters can miss sensitive content.
-- With AI writing configured, an analysis step requests short findings with a file number and supporting quotation. Postroom checks that each quotation appears in the selected excerpt. This does not prove the interpretation is correct. The project facts feed the existing planner, three writers, critic and final claim check. Project drafts use full review with external search and illustrations off. Check authorship, test results, metrics and deployment claims yourself.
+- With AI writing configured, an analysis step requests short findings with a file number and supporting quotation. Postroom checks that each quotation appears in the selected excerpt. This does not prove the interpretation is correct. The project facts feed the planner, three writers, critic and final claim check. Project drafts use full review with external search and illustrations off. Check authorship, test results, metrics and deployment claims yourself.
 - In practice mode the summary uses local rules for documentation, imports and file types. The writing service is skipped. Configure the writing key for deeper analysis and a tailored project narrative.
 - SQLite keeps the encrypted connection, project name, paths, commit, extracted observations and draft history. The app does not archive downloaded source files, full excerpts or the separate verification quotes. A summary or draft can still contain wording from a README. Keep the database and its key private.
 
@@ -156,7 +248,7 @@ If you have no approved partner feed, recruiting copy still works. The app expla
 | --- | --- |
 | `app_ui.py`, `static/` | FastAPI, local accounts, chat UI, file input, approval and OAuth callback |
 | `chat.py` | Conversation routing, memory cues, protected questions and revisions |
-| `linkedin_agent.py` | Original intake, research, plan, parallel writers, critic, fact checker and optional image workflow |
+| `linkedin_agent.py` | Intake, research, plan, parallel writers, critic, fact checker and optional image workflow |
 | `storage.py` | SQLite persistence and per-user access |
 | `github_mcp.py` | Public and connected read-only GitHub clients, account binding, preview and commit checks |
 | `project_files.py` | File selection, filtering, notebook parsing and practice summaries |
@@ -165,14 +257,14 @@ If you have no approved partner feed, recruiting copy still works. The app expla
 | `linkedin_api.py` | LinkedIn authorization, posting, image upload and engagement requests |
 | `recruiting.py` | Signed Apply Connect event mirror and per-job counts |
 | `image_generation_model.py` | Optional image service |
-| `evaluate.py`, `eval_set.json` | Original eight generation evaluation cases, adapted to the new review boundary |
+| `evaluate.py`, `eval_set.json` | Eight generation evaluation cases |
 | `tests/` | Offline tests using simulated API responses and temporary SQLite data |
 
 The LinkedIn MCP client opens a session scoped to the signed-in user. Ordinary sessions have account status, tracking, engagement and applicant-count tools. Only an approved review creates a publish session. Its tool takes no arbitrary post text and reads the exact reviewed draft from SQLite. The plugin runs inside Postroom and does not expose a public MCP endpoint.
 
 ## Verification
 
-With the same virtual environment active, run `python -m pip install pytest` and `python -m pytest -q`. The suite uses temporary databases, a simulated GitHub REST API, a simulated remote MCP peer, the actual MCP client and simulated writing and LinkedIn responses. It does not publish anything. To run the original writing evaluation separately, configure the writing key and run `python evaluate.py` from the project directory. This makes live writing requests, can use your quota and saves `eval_results.csv`. It never invokes the publish tool.
+With the same virtual environment active, run `python -m pip install pytest` and `python -m pytest -q`. The suite uses temporary databases, a simulated GitHub REST API, a simulated remote MCP peer, the actual MCP client and simulated writing and LinkedIn responses. It does not publish anything. To run the writing evaluation separately, configure the writing key and run `python evaluate.py` from the project directory. This makes live writing requests, can use your quota and saves `eval_results.csv`. It never invokes the publish tool.
 
 ## LinkedIn documentation
 
