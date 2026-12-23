@@ -70,7 +70,7 @@ let state,
   register = !localStorage.getItem("postroomUsed"),
   busy = false,
   timer;
-let opts = { full: true, ask: true, web: false, image: false, post_type: "", style: "" };
+let opts = { full: false, ask: true, web: false, image: false, post_type: "", style: "" };
 const modal = $("modal"),
   body = $("modalBody");
 function notice(msg) {

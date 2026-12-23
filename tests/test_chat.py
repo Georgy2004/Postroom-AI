@@ -134,3 +134,14 @@ def test_manual_verbatim_text(profile):
     uid, cid = profile
     chat.handle(uid, cid, "/text My own wording! #Example", {})
     assert s.conversation(uid, cid)["messages"][-1]["body"] == "My own wording! #Example"
+
+
+def test_explicit_draft_bypasses_ai_classifier(profile, monkeypatch):
+    uid, cid = profile
+    monkeypatch.setattr(writer, "llm", object())
+    monkeypatch.setattr(chat, "classify", lambda *_: ("answer", "Unsaved chat text"))
+    monkeypatch.setattr(chat, "generate", lambda *args: {"body": "My first LinkedIn post", "details": {}})
+    chat.handle(uid, cid, "Draft a post about linkedin first post", {})
+    assert s.chat(uid, cid)["active"]
+    chat.handle(uid, cid, "publish the above post on my linkedin", {})
+    assert "Review & publish" in s.conversation(uid, cid)["messages"][-1]["text"]

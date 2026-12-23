@@ -37,9 +37,7 @@ def summarize(meta, snippets, sensitive):
             }
             for n, x in enumerate(snippets, 1)
         ]
-        report = writer.llm_fast.with_structured_output(
-            ProjectFindings, method="function_calling"
-        ).invoke(
+        report = writer.structured(writer.llm_fast, ProjectFindings).invoke(
             [
                 SystemMessage(
                     content=(

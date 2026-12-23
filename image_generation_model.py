@@ -19,7 +19,10 @@ def CloudflareImageModel(*, model, base_url, api_key):
             timeout=120,
         )
         response.raise_for_status()
-        raw = base64.b64decode(response.json()["result"]["image"], validate=True)
+        if response.content.startswith((b"\x89PNG\r\n\x1a\n", b"\xff\xd8\xff")):
+            raw = response.content
+        else:
+            raw = base64.b64decode(response.json()["result"]["image"], validate=True)
         if not raw.startswith((b"\x89PNG\r\n\x1a\n", b"\xff\xd8\xff")) or len(raw) > 8_000_000:
             raise ValueError("Expected a PNG or JPEG smaller than 8 MB.")
         return raw

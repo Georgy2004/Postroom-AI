@@ -255,7 +255,7 @@ def github_preview(payload: Repository, uid=Depends(account)):
 
 
 class Options(BaseModel):
-    full: bool = True
+    full: bool = False
     web: bool = False
     image: bool = False
     ask: bool = True
@@ -337,14 +337,15 @@ def send(cid: str, payload: Message, uid=Depends(account)):
         except Exception as exc:
             if branch_id: s.run("DELETE FROM chats WHERE id=? AND uid=?",branch_id,uid)
             # Never serialize upstream error bodies, credentials or model metadata.
-            if payload.github:
-                raise Notice(
-                    "Project writing could not finish. Check the writing service or retry with fewer files."
-                ) from None
             if getattr(exc, "status_code", None) == 429:
-                raise Notice(
-                    "Writing limit reached. Try Quick draft later or wait for the limit to reset."
-                ) from None
+                response = getattr(exc, "response", None)
+                headers = getattr(response, "headers", {}) or {}
+                retry = headers.get("retry-after", "")
+                wait = f" Retry in {retry} seconds." if re.fullmatch(r"[0-9]{1,6}", retry) else " Wait for the provider limit to reset."
+                logging.getLogger(__name__).warning("Writing rate limit reached; retry-after=%s", retry if retry.isdigit() else "unknown")
+                raise Notice("Writing limit reached." + wait + " Quick draft uses fewer requests.") from None
+            if payload.github:
+                raise Notice("Project writing could not finish. Check the writing service or retry with fewer files.") from None
             logging.getLogger(__name__).warning("Writing step failed (%s)", type(exc).__name__)
             raise Notice(
                 "The request could not finish. Check the server terminal for the error type and verify your AI service configuration."
